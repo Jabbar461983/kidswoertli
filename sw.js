@@ -1,6 +1,6 @@
 // KidsWörtli Service Worker: App offline verfügbar machen.
 // Bei jeder Änderung an der App VERSION erhöhen, damit Geräte die neue Version laden.
-const VERSION = "kidswoertli-v10";
+const VERSION = "kidswoertli-v11";
 const FILES = [
   "/",
   "/index.html",

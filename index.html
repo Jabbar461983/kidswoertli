@@ -78,6 +78,8 @@ header p{margin:0;color:var(--muted)}
 .seg button+button{border-left:1.5px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--sage-soft);color:var(--ink)}
 .fp-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+#fpSeg{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#fpSeg button{border-left:0!important;border-top:1.5px solid var(--line)}
 .lang-seg button{padding:10px 6px;font-size:1rem}
 .lang-seg button[aria-pressed="true"]{background:var(--sage);color:var(--surface)}
 .chip-mark[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
@@ -291,6 +293,11 @@ const FIXPUNKTE = [
    sheet:["Titel, Spaltenköpfe und der Spruch unten wurden nicht als Vokabeln übernommen.",
           "Auf dem Blatt ist keine Kalenderwoche angegeben.",
           "1 Stelle sieht nach einem Tippfehler auf dem Blatt aus. Du entscheidest, was gelernt wird."]},
+  {id:"fp3d", lang:"fr", name:"Fixpunkt 3 · Dezember", date:new Date(2026, 11, 22), packs:["D3A","D3B"],
+   sheet:["Auf dem Blatt heisst der Fixpunkt «F3». In der App heisst er «Fixpunkt 3 · Dezember», damit er sich vom Fixpunkt 3 im Oktober unterscheidet.",
+          "Titel, Spaltenköpfe und der Spruch unten wurden nicht als Vokabeln übernommen.",
+          "Auf dem Blatt ist keine Kalenderwoche angegeben.",
+          "Bei «Sors le verre» fehlte auf dem Blatt der Schlusspunkt; er wurde ergänzt. Sonst keine Tippfehler gefunden."]},
   {id:"en1", lang:"en", name:"Unit 1", title:"Unit 1 – Getting together", date:null, packs:["E1","E2","E3","E4","E5"],
    sheet:["Die Beispielsätze wurden übernommen; sie erscheinen bei der Lösung und im Lückentext.",
           "Grün markierte Wörter sind mit «grün» gekennzeichnet und lassen sich separat üben.",
@@ -301,6 +308,7 @@ const PACKS = {
   "3A":{short:"3A", title:"Päckli 3A", sub:"KW 37"}, "3B":{short:"3B", title:"Päckli 3B", sub:"KW 38"},
   "4A":{short:"4A", title:"Päckli 4A", sub:"KW 43"}, "4B":{short:"4B", title:"Päckli 4B", sub:"KW 44"},
   "1A":{short:"1A", title:"Päckli 1A", sub:""}, "1B":{short:"1B", title:"Päckli 1B", sub:""},
+  "D3A":{short:"3A", title:"Päckli 3A", sub:""}, "D3B":{short:"3B", title:"Päckli 3B", sub:""},
   "E1":{short:"Teil 1", title:"Teil 1", sub:"Familie"},
   "E2":{short:"Teil 2", title:"Teil 2", sub:"Fragen, Eltern, Sprachen"},
   "E3":{short:"Teil 3", title:"Teil 3", sub:"Hobbys"},
@@ -372,6 +380,29 @@ const CARDS = [
   {id:"h6",p:"1B",fr:"Que se passe-t-il avec …?",de:"Was geschieht mit …?"},
   {id:"h7",p:"1B",fr:"Pourquoi faut-il remplir le verre?",de:"Warum muss man das Glas füllen?"},
   {id:"h8",p:"1B",fr:"Pourquoi?",de:"Warum?"},
+
+  /* Fixpunkt 3 · Dezember (auf dem Blatt «F3», 22.12.2026) */
+  {id:"i1",p:"D3A",fr:"plier",de:"falten"},
+  {id:"i2",p:"D3A",fr:"Plie la fleur.",de:"Falte die Blume."},
+  {id:"i3",p:"D3A",fr:"découper",de:"ausschneiden"},
+  {id:"i4",p:"D3A",fr:"Découpe la fleur.",de:"Schneide die Blume aus."},
+  {id:"i5",p:"D3A",fr:"colorier",de:"ausmalen"},
+  {id:"i6",p:"D3A",fr:"Colorie la fleur.",de:"Male die Blume aus."},
+  {id:"i7",p:"D3A",fr:"plonger",de:"tauchen"},
+  {id:"i8",p:"D3A",fr:"Plonge dans l'eau.",de:"Tauche ins Wasser."},
+  {id:"i9",p:"D3A",fr:"sortir",de:"herausnehmen"},
+  {id:"i10",p:"D3A",fr:"Sors le verre.",de:"Nimm das Glas heraus."},
+
+  {id:"j1",p:"D3B",fr:"mettre",de:"legen, stellen, setzen"},
+  {id:"j2",p:"D3B",fr:"Mets le ballon sur la table.",de:"Lege den Ballon auf den Tisch."},
+  {id:"j3",p:"D3B",fr:"fermer",de:"schliessen"},
+  {id:"j4",p:"D3B",fr:"Ferme les yeux.",de:"Schliesse die Augen."},
+  {id:"j5",p:"D3B",fr:"toucher",de:"berühren"},
+  {id:"j6",p:"D3B",fr:"Touche le ballon.",de:"Berühre den Ballon."},
+  {id:"j7",p:"D3B",fr:"scotcher",de:"ankleben"},
+  {id:"j8",p:"D3B",fr:"Scotche les crayons sur la règle.",de:"Klebe die Bleistifte auf das Lineal."},
+  {id:"j9",p:"D3B",fr:"remplir",de:"füllen"},
+  {id:"j10",p:"D3B",fr:"Remplis le verre.",de:"Fülle das Glas."},
 
   /* Englisch Unit 1 – Feld "fr" enthält hier das Englische (Fremdsprache) */
   {id:"e1",p:"E1",m:1,fr:"name",de:"der Name",ex:"What's your name?"},
@@ -459,6 +490,21 @@ const GAPS = [
   {p:"1B",pre:"Pourquoi faut-il ",ans:"remplir",post:" le verre?",hint:"Warum muss man das Glas füllen?"},
   {p:"1B",pre:"",ans:"Pourquoi",post:" faut-il remplir le verre?",hint:"Warum muss man das Glas füllen?"},
 
+  {p:"D3A",pre:"",ans:"Plie",post:" la fleur.",hint:"Falte die Blume."},
+  {p:"D3A",pre:"Plie la ",ans:"fleur",post:".",hint:"Falte die Blume."},
+  {p:"D3A",pre:"",ans:"Découpe",post:" la fleur.",hint:"Schneide die Blume aus."},
+  {p:"D3A",pre:"",ans:"Colorie",post:" la fleur.",hint:"Male die Blume aus."},
+  {p:"D3A",pre:"",ans:"Plonge",post:" dans l'eau.",hint:"Tauche ins Wasser."},
+  {p:"D3A",pre:"Plonge dans l'",ans:"eau",post:".",hint:"Tauche ins Wasser."},
+  {p:"D3A",pre:"",ans:"Sors",post:" le verre.",hint:"Nimm das Glas heraus."},
+  {p:"D3B",pre:"",ans:"Mets",post:" le ballon sur la table.",hint:"Lege den Ballon auf den Tisch."},
+  {p:"D3B",pre:"Mets le ballon sur la ",ans:"table",post:".",hint:"Lege den Ballon auf den Tisch."},
+  {p:"D3B",pre:"Ferme les ",ans:"yeux",post:".",hint:"Schliesse die Augen."},
+  {p:"D3B",pre:"Touche le ",ans:"ballon",post:".",hint:"Berühre den Ballon."},
+  {p:"D3B",pre:"Scotche les ",ans:"crayons",post:" sur la règle.",hint:"Klebe die Bleistifte auf das Lineal."},
+  {p:"D3B",pre:"Scotche les crayons sur la ",ans:"règle",post:".",hint:"Klebe die Bleistifte auf das Lineal."},
+  {p:"D3B",pre:"",ans:"Remplis",post:" le verre.",hint:"Fülle das Glas."},
+
   /* Englisch: Beispielsätze aus dem Buch, das fett gedruckte Wort fehlt */
   {p:"E1",c:"e1",pre:"What's your ",ans:"name",post:"?",hint:"der Name"},
   {p:"E1",c:"e2",pre:"My ",ans:"family",post:" name is Konar.",hint:"die Familie"},
@@ -531,7 +577,15 @@ const GENUS = [
   {p:"1A",w:"élastique",de:"Gummiband",g:"m",src:"Blatt"},
   {p:"1A",w:"œuf",de:"Ei",g:"m",src:"Blatt"},
   {p:"1A",w:"ciseaux",de:"Schere",g:"m",src:"Blatt"},
-  {p:"1B",w:"expérience",de:"Experiment",g:"f",src:"Blatt"}
+  {p:"1B",w:"expérience",de:"Experiment",g:"f",src:"Blatt"},
+
+  {p:"D3A",w:"fleur",de:"Blume",g:"f",src:"aus den Sätzen"},
+  {p:"D3A",w:"eau",de:"Wasser",g:"f",src:"aus den Sätzen"},
+  {p:"D3A",w:"verre",de:"Glas",g:"m",src:"aus den Sätzen"},
+  {p:"D3B",w:"ballon",de:"Ballon",g:"m",src:"aus den Sätzen"},
+  {p:"D3B",w:"table",de:"Tisch",g:"f",src:"aus den Sätzen"},
+  {p:"D3B",w:"crayon",de:"Bleistift",g:"m",src:"aus den Sätzen"},
+  {p:"D3B",w:"règle",de:"Lineal",g:"f",src:"aus den Sätzen"}
 ];
 
 /* Aktiver Fixpunkt: gewählt oder der nächste anstehende */
@@ -615,7 +669,7 @@ function renderFix(){
     $("#days").textContent = days >= 0 ? days : "0";
     $("#fixh").textContent = days > 0 ? (days === 1 ? `Tag bis ${FP.name}` : `Tage bis ${FP.name}`) : (days === 0 ? `Heute ist ${FP.name}` : `${FP.name} ist vorbei`);
     $("#fixdate").textContent = FP.date.toLocaleDateString("de-CH", {weekday:"long", day:"2-digit", month:"2-digit", year:"numeric"});
-    $("#title").innerHTML = "Päckli " + FP.packs.map(esc).join(" &amp; ");
+    $("#title").innerHTML = "Päckli " + FP.packs.map(x => esc(PK(x).short)).join(" &amp; ");
   } else {
     $("#fixh").textContent = FP.title || FP.name;
     $("#fixdate").textContent = "Class vocabulary · ohne Prüfungsdatum";
@@ -702,6 +756,8 @@ function variants(t){
   });
   // Klammern sind optional: «Gummi(band)» = «Gummi» oder «Gummiband»
   out.slice().forEach(x => { if (/\(([^)]*)\)/.test(x)) out.push(x.replace(/\(([^)]*)\)/g, ""), x.replace(/\(([^)]*)\)/g, "$1")); });
+  // reine Wortliste wie «legen, stellen, setzen»: jedes Wort zählt einzeln
+  out.slice().forEach(x => { if (/^[\p{L}]+(, [\p{L}]+)+$/u.test(x.trim())) out.push(...x.split(", ")); });
   // deutscher Artikel darf fehlen: «Name» statt «der Name», «Glas» statt «ein Glas»
   out.slice().forEach(x => { const m = x.match(/^(der|die|das|ein|eine|einen) (.+)$/i); if (m) out.push(m[2]); });
   return out;
