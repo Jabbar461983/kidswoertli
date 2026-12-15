@@ -638,17 +638,59 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; cle
 const speakIcon = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 function speakBtn(txt, lang){ return `<button class="speak" data-say="${esc(txt)}" data-lang="${lang}" aria-label="Vorlesen">${speakIcon}</button>`; }
 
+/* Vorlesen. Auf dem iPhone (Safari/WebKit) ist die Sprachausgabe empfindlich:
+   - nicht direkt nach cancel() sprechen, sonst geht der Satz manchmal verloren
+   - keine bestimmte Stimme setzen: iOS listet auch Spass- und nicht geladene
+     Stimmen, die stumm bleiben; mit nur «lang» nimmt iOS die Standardstimme
+   - Schweizer Hochdeutsch gibt es nicht als Stimme: de-CH → de-DE
+   - den Satz festhalten, damit der Browser ihn nicht vorzeitig verwirft */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const NOVELTY = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley)\b/i;
+function pickVoice(lang){
+  if (IOS) return null;
+  const vs = (speechSynthesis.getVoices() || []).filter(v => v.lang && !NOVELTY.test(v.name));
+  const want = lang.toLowerCase().replace("_","-"), pre = want.slice(0,2);
+  return vs.find(v => v.lang.toLowerCase().replace("_","-") === want && v.localService)
+      || vs.find(v => v.lang.toLowerCase().replace("_","-") === want)
+      || vs.find(v => v.lang.toLowerCase().startsWith(pre) && v.localService)
+      || vs.find(v => v.lang.toLowerCase().startsWith(pre)) || null;
+}
+let sayWatch = null, soundHintShown = false;
 function say(txt, lang){
   try {
-    if (!("speechSynthesis" in window)) throw 0;
-    const orWord = {fr:" ou ", en:" or "}[lang.slice(0,2)] || " oder ";
+    if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) throw 0;
+    const code = lang === "de-CH" ? "de-DE" : lang;
+    const orWord = {fr:" ou ", en:" or "}[code.slice(0,2)] || " oder ";
     const u = new SpeechSynthesisUtterance(txt.replace(/…/g,"").replace(/\//g, orWord).replace(/\(.*?\)/g,""));
-    u.lang = lang; u.rate = .9;
-    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0,2)));
+    u.lang = code; u.rate = .9; u.volume = 1;
+    const v = pickVoice(code);
     if (v) u.voice = v;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    window.__utt = u;   // festhalten
+    clearTimeout(sayWatch);
+    let started = false;
+    u.onstart = () => { started = true; clearTimeout(sayWatch); };
+    u.onerror = e => { if (e.error !== "interrupted" && e.error !== "canceled") soundHint(); };
+    const go = () => {
+      speechSynthesis.speak(u);
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      // Kommt nach 2 Sekunden kein Ton, einen Hinweis zeigen
+      sayWatch = setTimeout(() => { if (!started) soundHint(); }, 2000);
+    };
+    if (speechSynthesis.speaking || speechSynthesis.pending){
+      speechSynthesis.cancel();
+      setTimeout(go, 120);   // kurz warten, sonst verschluckt Safari den Satz
+    } else {
+      go();                  // direkt im Tipp sprechen (iOS verlangt das)
+    }
   } catch(e){ toast("Vorlesen wird auf diesem Gerät nicht unterstützt."); }
 }
+function soundHint(){
+  if (soundHintShown) return;
+  soundHintShown = true;
+  toast(IOS ? "Kein Ton? Lautlos-Modus am iPhone ausschalten und lauter stellen." : "Kein Ton? Lautstärke am Gerät prüfen.");
+  setTimeout(() => soundHintShown = false, 15000);
+}
+try { speechSynthesis.addEventListener("voiceschanged", () => {}); } catch(e){}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-say]");
   if (b) say(b.dataset.say, b.dataset.lang);
